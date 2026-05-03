@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Costuras y Bordados la Abuela Mari</title>
+  <link rel="stylesheet" href="tienda.css">
+  <style>
+    /* ── Cart button in nav ── */
+    .cart-btn {
+      position: relative;
+      padding: 8px 16px;
+      background: var(--rust);
+      color: white;
+      border: none;
+      border-radius: 2px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin-left: 6px;
+    }
+    .cart-btn:hover { background: var(--bark); }
+    .cart-badge {
+      position: absolute;
+      top: -7px; right: -7px;
+      background: var(--charcoal);
+      color: white;
+      border-radius: 50%;
+      width: 19px; height: 19px;
+      font-size: 0.62rem;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .cart-badge.show { display: flex; }
+
+    /* ── Pages ── */
+    .page { display: none; max-width: 1100px; margin: 0 auto; padding: 60px 24px 80px; }
+    .page.active { display: block; }
+
+    /* ── Inicio ── */
+    .hero {
+      display: flex; align-items: center; gap: 60px; flex-wrap: wrap;
+      padding-bottom: 56px; border-bottom: 1px solid var(--border); margin-bottom: 56px;
+    }
+    .hero-text { flex: 1 1 280px; }
+    .hero-text p { line-height: 1.85; color: #5a4a3a; font-size: 0.95rem; margin-bottom: 24px; }
+    .hero-illo { flex: 0 0 150px; text-align: center; font-size: 6rem; line-height: 1; }
+
+    .highlights { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .highlight-card {
+      background: var(--warm-white); border: 1px solid var(--border); border-radius: 5px;
+      padding: 24px 20px; text-align: center;
+    }
+    .highlight-card .hc-icon { font-size: 2rem; margin-bottom: 12px; }
+    .highlight-card h3 { font-size: 0.95rem; color: var(--charcoal); margin-bottom: 6px; }
+    .highlight-card p { font-size: 0.78rem; color: #7a6a5a; line-height: 1.6; }
+
+    /* ── Productos ── */
+    .cat-tabs { display: flex; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+    .cat-tab {
+      background: transparent; border: 1.5px solid var(--bark); color: var(--bark);
+      padding: 7px 18px; font-size: 0.72rem; letter-spacing: 0.12em;
+      text-transform: uppercase; font-family: 'Lato', sans-serif; font-weight: 700;
+      border-radius: 2px; cursor: pointer; transition: all 0.2s;
+    }
+    .cat-tab.active, .cat-tab:hover { background: var(--bark); color: white; }
+
+    .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+
+    .pcard-img {
+      background: var(--linen); height: 148px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3.4rem; position: relative;
+    }
+    .pcard-img::before {
+      content: ''; position: absolute; inset: 0;
+      background: repeating-linear-gradient(-45deg, transparent, transparent 8px, rgba(122,92,62,0.04) 8px, rgba(122,92,62,0.04) 16px);
+    }
+    .pcard-cat {
+      position: absolute; top: 10px; right: 10px;
+      background: var(--moss); color: white;
+      font-size: 0.58rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 2px 7px; border-radius: 2px; font-family: 'Lato', sans-serif;
+    }
+    .pcard-unavail {
+      position: absolute; inset: 0; background: rgba(58,48,40,0.45);
+      display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 0.72rem; letter-spacing: 0.1em;
+      text-transform: uppercase; font-family: 'Lato', sans-serif; font-weight: 700;
+    }
+    .pcard-body { padding: 16px 18px; }
+    .pcard-body h3 { font-size: 0.95rem; color: var(--charcoal); margin-bottom: 6px; }
+    .pcard-body p { font-size: 0.79rem; color: #7a6a5a; line-height: 1.6; margin-bottom: 14px; }
+    .pcard-foot { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--bark); font-weight: 700; }
+
+    /* ── Cómo comprar ── */
+    .steps-box { background: var(--linen); border-radius: 6px; padding: 44px 36px; margin-bottom: 36px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 28px; margin-bottom: 36px; }
+    .step-item { text-align: center; }
+    .step-icon { width: 60px; height: 60px; border-radius: 50%; background: var(--bark); color: white; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+    .step-item h4 { font-size: 0.9rem; margin-bottom: 6px; }
+    .step-item p { font-size: 0.78rem; color: #7a6a5a; line-height: 1.6; }
+
+    /* ── Contacto ── */
+    #page-contacto { text-align: center; }
+    .contact-intro { max-width: 500px; margin: 0 auto 36px; color: #7a6a5a; font-size: 0.93rem; line-height: 1.8; }
+    .contact-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; max-width: 640px; margin: 0 auto; }
+    .contact-card {
+      background: var(--warm-white); border: 1px solid var(--border); border-radius: 5px;
+      padding: 28px 20px; text-align: center; text-decoration: none; color: inherit;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .contact-card:hover { transform: translateY(-4px); box-shadow: 0 10px 28px rgba(58,48,40,0.1); }
+    .contact-card .cc-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .contact-card h3 { font-size: 0.95rem; color: var(--charcoal); margin-bottom: 6px; }
+    .contact-card p { font-size: 0.78rem; color: #9a8a7a; }
+
+    /* ── Cart drawer ── */
+    .cart-overlay { position: fixed; inset: 0; background: rgba(58,48,40,0.5); z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(400px, 100vw); background: var(--warm-white); z-index: 301; display: flex; flex-direction: column; transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.4,0,0.2,1); box-shadow: -4px 0 24px rgba(58,48,40,0.12); }
+    .cart-drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--linen); border-bottom: 1px solid var(--border); }
+    .drawer-head h3 { font-size: 1.05rem; }
+    .drawer-close { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--bark); }
+    .drawer-items { flex: 1; overflow-y: auto; padding: 10px 16px; }
+    .cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; color: #9a8a7a; }
+    .cart-empty span { font-size: 3rem; }
+    .cart-empty p { font-size: 0.86rem; }
+    .cart-item { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+    .ci-emoji { font-size: 1.8rem; width: 36px; text-align: center; flex-shrink: 0; }
+    .ci-info { flex: 1; min-width: 0; }
+    .ci-name { font-size: 0.82rem; font-weight: 700; color: var(--charcoal); line-height: 1.3; }
+    .ci-price { font-size: 0.76rem; color: var(--bark); margin-top: 3px; }
+    .qty-ctrl { display: flex; align-items: center; gap: 5px; }
+    .qty-btn { background: var(--linen); border: 1px solid var(--border); width: 24px; height: 24px; border-radius: 2px; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; color: var(--bark); transition: all 0.15s; }
+    .qty-btn:hover { background: var(--bark); color: white; border-color: var(--bark); }
+    .qty-n { font-size: 0.85rem; font-weight: 700; min-width: 18px; text-align: center; }
+    .ci-remove { background: none; border: none; color: #c0a090; cursor: pointer; font-size: 0.9rem; padding: 4px; transition: color 0.2s; }
+    .ci-remove:hover { color: var(--rust); }
+    .drawer-foot { border-top: 1px solid var(--border); padding: 14px 18px; background: var(--linen); }
+    .ship-banner { background: var(--moss); color: white; text-align: center; font-size: 0.72rem; padding: 6px; border-radius: 2px; margin-bottom: 10px; }
+    .totals .row { display: flex; justify-content: space-between; font-size: 0.83rem; padding: 3px 0; color: #7a6a5a; }
+    .totals .row.total { font-weight: 700; font-size: 1rem; color: var(--charcoal); border-top: 1px solid var(--border); margin-top: 7px; padding-top: 9px; }
+
+    @media (max-width: 600px) {
+      .hero { flex-direction: column-reverse; gap: 20px; }
+      .hero-illo { font-size: 4rem; }
+      .page { padding: 40px 16px 60px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-badge">✦ Hecho a mano con amor ✦</div>
+  <h1 id="hShopName">Costuras y Bordados<em>la Abuela Mari</em></h1>
+  <p class="tagline" id="hTagline">Tejidos, ganchillo · Jabones, velas y cosmética natural</p>
+</header>
+
+<nav class="site-nav" id="mainNav">
+  <a href="#inicio">Inicio</a>
+  <a href="#productos">Productos</a>
+  <a href="#como-comprar">Cómo comprar</a>
+  <a href="#contacto">Contacto</a>
+  <button class="cart-btn" onclick="openCart()">
+    🛒 Cesta
+    <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</nav>
+
+<!-- ══ INICIO ══ -->
+<div class="page" id="page-inicio">
+  <div class="hero">
+    <div class="hero-text">
+      <p class="section-label">Quién soy</p>
+      <h2 class="section-title">Hecho con paciencia y con cariño</h2>
+      <div class="divider"></div>
+      <p>
+        Soy Mari, y llevo toda la vida tejiendo, bordando y creando cosas con mis propias manos.
+        Cada pieza lleva su tiempo y su alma: desde una manta de ganchillo hasta un jabón de lavanda
+        o una vela de cera natural.<br><br>
+        Nada es producción en serie. Todo se hace con mimo, en casa, para que quien lo reciba
+        sienta esa diferencia.
+      </p>
+      <a href="#productos" class="btn btn-primary" onclick="navigateTo('productos')">Ver productos →</a>
+    </div>
+    <div class="hero-illo">🧶</div>
+  </div>
+
+  <div class="highlights">
+    <div class="highlight-card">
+      <div class="hc-icon">🤲</div>
+      <h3>100% artesanal</h3>
+      <p>Cada pieza está hecha a mano, una a una, sin producción en serie.</p>
+    </div>
+    <div class="highlight-card">
+      <div class="hc-icon">🌿</div>
+      <h3>Ingredientes naturales</h3>
+      <p>Jabones y velas con materias primas naturales, sin químicos innecesarios.</p>
+    </div>
+    <div class="highlight-card">
+      <div class="hc-icon">💸</div>
+      <h3>Pago fácil por Bizum</h3>
+      <p>Sin cuentas, sin complicaciones. Haces el pedido y pagas por Bizum.</p>
+    </div>
+    <div class="highlight-card">
+      <div class="hc-icon">🚚</div>
+      <h3>Envío o recogida</h3>
+      <p>Te lo mando por correo o quedamos si eres de la zona.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PRODUCTOS ══ -->
+<div class="page" id="page-productos">
+  <p class="section-label">El catálogo</p>
+  <h2 class="section-title">Productos</h2>
+  <div class="divider"></div>
+  <div class="cat-tabs" id="catTabs">
+    <button class="cat-tab active" onclick="filterCat('all',this)">Todos</button>
+    <button class="cat-tab" onclick="filterCat('tejidos',this)">🧶 Tejidos y ganchillo</button>
+    <button class="cat-tab" onclick="filterCat('cosmetica',this)">🕯️ Cosmética y velas</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</div>
+
+<!-- ══ CÓMO COMPRAR ══ -->
+<div class="page" id="page-como-comprar">
+  <p class="section-label">El proceso</p>
+  <h2 class="section-title">Cómo comprar</h2>
+  <div class="divider"></div>
+
+  <div class="steps-box">
+    <div class="steps-grid">
+      <div class="step-item">
+        <div class="step-icon">🛒</div>
+        <h4>1. Elige tus productos</h4>
+        <p>Entra en la pestaña "Productos", elige lo que te gusta y añádelo a la cesta.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">📝</div>
+        <h4>2. Haz tu pedido</h4>
+        <p>Abre la cesta, pulsa "Finalizar pedido" y rellena tus datos. Sin registro.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">💸</div>
+        <h4>3. Paga por Bizum</h4>
+        <p>Haz el Bizum al número que te indicamos poniendo tu nombre en el concepto.</p>
+      </div>
+      <div class="step-item">
+        <div class="step-icon">🚚</div>
+        <h4>4. Lo recibes</h4>
+        <p>Te lo mando por correo o quedamos si eres de la zona. ¡Así de fácil!</p>
+      </div>
+    </div>
+    <div class="bizum-box">
+      <div class="bizum-label">📲 Número de Bizum</div>
+      <div class="bizum-number" id="bizumNum">6XX XXX XXX</div>
+      <small class="bizum-hint">Pon tu nombre en el concepto para identificar el pedido</small>
+    </div>
+  </div>
+
+  <div style="background:var(--warm-white);border:1px solid var(--border);border-radius:5px;padding:28px 28px;">
+    <p class="section-label">Preguntas frecuentes</p>
+    <h3 style="font-size:1rem;color:var(--charcoal);margin-bottom:18px;">Dudas habituales</h3>
+
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <details style="border-bottom:1px solid var(--border);padding-bottom:14px;">
+        <summary style="cursor:pointer;font-size:0.88rem;font-weight:700;color:var(--bark);list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          ¿Cuánto tarda en llegar? <span>＋</span>
+        </summary>
+        <p style="margin-top:10px;font-size:0.82rem;color:#7a6a5a;line-height:1.7;">
+          El envío por Correos suele tardar entre 3 y 5 días laborables. Si eres de la zona podemos quedar para que sea inmediato.
+        </p>
+      </details>
+      <details style="border-bottom:1px solid var(--border);padding-bottom:14px;">
+        <summary style="cursor:pointer;font-size:0.88rem;font-weight:700;color:var(--bark);list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          ¿Puedo pedir un artículo personalizado? <span>＋</span>
+        </summary>
+        <p style="margin-top:10px;font-size:0.82rem;color:#7a6a5a;line-height:1.7;">
+          ¡Sí! Escríbeme por WhatsApp o correo y hablamos. Los amigurumis, por ejemplo, se pueden personalizar a gusto del comprador.
+        </p>
+      </details>
+      <details style="border-bottom:1px solid var(--border);padding-bottom:14px;">
+        <summary style="cursor:pointer;font-size:0.88rem;font-weight:700;color:var(--bark);list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          ¿Cuándo envío el Bizum? <span>＋</span>
+        </summary>
+        <p style="margin-top:10px;font-size:0.82rem;color:#7a6a5a;line-height:1.7;">
+          Puedes hacer el Bizum justo después de confirmar el pedido. Cuando lo reciba, empiezo a preparar tu pedido.
+        </p>
+      </details>
+      <details style="padding-bottom:4px;">
+        <summary style="cursor:pointer;font-size:0.88rem;font-weight:700;color:var(--bark);list-style:none;display:flex;justify-content:space-between;align-items:center;">
+          ¿Hacéis envíos fuera de España? <span>＋</span>
+        </summary>
+        <p style="margin-top:10px;font-size:0.82rem;color:#7a6a5a;line-height:1.7;">
+          De momento solo enviamos dentro de España. Si tienes alguna necesidad especial, escríbeme y lo vemos.
+        </p>
+      </details>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONTACTO ══ -->
+<div class="page" id="page-contacto">
+  <p class="section-label">Escríbeme</p>
+  <h2 class="section-title">Contacto</h2>
+  <div class="divider center"></div>
+  <p class="contact-intro">
+    Puedes escribirme por WhatsApp o por correo. Suelo contestar el mismo día. 😊<br>
+    También puedes usar el formulario de pedido directamente desde la tienda, sin necesidad de registro.
+  </p>
+  <div class="contact-cards">
+    <a id="waCard" href="#" class="contact-card">
+      <div class="cc-icon">📱</div>
+      <h3>WhatsApp</h3>
+      <p>La forma más rápida de contactar</p>
+    </a>
+    <a id="emailCard" href="#" class="contact-card">
+      <div class="cc-icon">✉️</div>
+      <h3>Correo electrónico</h3>
+      <p>Para consultas más detalladas</p>
+    </a>
+    <a href="#productos" class="contact-card" onclick="navigateTo('productos')">
+      <div class="cc-icon">🛍️</div>
+      <h3>Hacer un pedido</h3>
+      <p>Sin registro, rellena tus datos y listo</p>
+    </a>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <strong id="fName">Costuras y Bordados la Abuela Mari</strong><br>
+  <span>Hecho a mano · Con mimo · Desde Andalucía</span>
+</footer>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="drawer-head">
+    <h3>🛒 Mi cesta</h3>
+    <button class="drawer-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="drawer-items" id="drawerItems"></div>
+  <div class="drawer-foot" id="drawerFoot" style="display:none;">
+    <div class="ship-banner" id="shipBanner" style="display:none;"></div>
+    <div class="totals">
+      <div class="row"><span>Subtotal</span><span id="tSub">—</span></div>
+      <div class="row"><span>Envío</span><span id="tShip">—</span></div>
+      <div class="row total"><span>Total</span><span id="tTotal">—</span></div>
+    </div>
+    <br>
+    <a href="pedido.html" class="btn btn-primary btn-full btn-lg">Finalizar pedido →</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="tienda.js"></script>
+<script>
+  let currentCat = 'all';
+
+  // ── Routing ───────────────────────────────────────
+  const PAGES = ['inicio', 'productos', 'como-comprar', 'contacto'];
+
+  function navigateTo(pageId) {
+    window.location.hash = pageId;
+  }
+
+  function showPage(id) {
+    if (!PAGES.includes(id)) id = 'inicio';
+
+    PAGES.forEach(p => {
+      document.getElementById('page-' + p).classList.remove('active');
+    });
+    document.querySelectorAll('.site-nav a[href]').forEach(a => a.classList.remove('active'));
+
+    document.getElementById('page-' + id).classList.add('active');
+    const link = document.querySelector(`.site-nav a[href="#${id}"]`);
+    if (link) link.classList.add('active');
+
+    const titles = {
+      'inicio':        'Inicio · Abuela Mari',
+      'productos':     'Productos · Abuela Mari',
+      'como-comprar':  'Cómo comprar · Abuela Mari',
+      'contacto':      'Contacto · Abuela Mari',
+    };
+    document.title = titles[id] || 'Abuela Mari';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (id === 'productos') renderProducts();
+  }
+
+  function handleHash() {
+    const hash = window.location.hash.replace('#', '') || 'inicio';
+    showPage(hash);
+  }
+
+  // ── Init ─────────────────────────────────────────
+  function init() {
+    const cfg = AM.getConfig();
+    if (cfg.shopName)    document.getElementById('hShopName').innerHTML = cfg.shopName.replace(' la ', '<em>la ') + '</em>';
+    if (cfg.tagline)     document.getElementById('hTagline').textContent = cfg.tagline;
+    if (cfg.bizumNumber) document.getElementById('bizumNum').textContent = cfg.bizumNumber;
+    if (cfg.whatsapp)    document.getElementById('waCard').href = 'https://wa.me/' + cfg.whatsapp;
+    if (cfg.email)       document.getElementById('emailCard').href = 'mailto:' + cfg.email;
+    document.getElementById('fName').textContent = cfg.shopName || 'Costuras y Bordados la Abuela Mari';
+
+    updateBadge();
+    window.addEventListener('hashchange', handleHash);
+    handleHash();
+  }
+
+  // ── Products ──────────────────────────────────────
+  function renderProducts() {
+    const all  = AM.getProducts();
+    const list = currentCat === 'all' ? all : all.filter(p => p.cat === currentCat);
+    const grid = document.getElementById('productsGrid');
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:#9a8a7a;font-size:0.88rem;">No hay productos en esta categoría.</p>';
+      return;
+    }
+    grid.innerHTML = list.map(p => `
+      <div class="card" style="${!p.available ? 'opacity:.65;' : ''}">
+        <div class="pcard-img">
+          ${AM.esc(p.emoji)}
+          <span class="pcard-cat">${p.cat === 'tejidos' ? 'Tejidos' : 'Cosmética'}</span>
+          ${!p.available ? '<div class="pcard-unavail">Agotado</div>' : ''}
+        </div>
+        <div class="pcard-body">
+          <h3>${AM.esc(p.name)}</h3>
+          <p>${AM.esc(p.desc)}</p>
+          <div class="pcard-foot">
+            <span class="price">${AM.formatPrice(p.price)}</span>
+            ${p.available
+              ? `<button class="btn btn-primary btn-sm" onclick="addItem('${p.id}')">+ Añadir</button>`
+              : `<span style="font-size:0.74rem;color:#9a8a7a;">No disponible</span>`}
+          </div>
+        </div>
+      </div>`).join('');
+  }
+
+  function filterCat(cat, btn) {
+    currentCat = cat;
+    document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProducts();
+  }
+
+  // ── Cart ─────────────────────────────────────────
+  function addItem(id) {
+    AM.addToCart(id);
+    updateBadge();
+    renderDrawer();
+    toast('✓ Añadido a la cesta');
+    openCart();
+  }
+
+  function updateBadge() {
+    const n = AM.getCartCount();
+    const b = document.getElementById('cartBadge');
+    b.textContent = n;
+    b.classList.toggle('show', n > 0);
+  }
+
+  function renderDrawer() {
+    const cart = AM.getCart();
+    const cfg  = AM.getConfig();
+    const items = document.getElementById('drawerItems');
+    const foot  = document.getElementById('drawerFoot');
+
+    if (!cart.length) {
+      items.innerHTML = `<div class="cart-empty"><span>🧺</span><p>Tu cesta está vacía</p></div>`;
+      foot.style.display = 'none';
+      return;
+    }
+
+    const sub  = AM.getSubtotal();
+    const ship = AM.getShippingCost(sub);
+
+    items.innerHTML = cart.map(i => `
+      <div class="cart-item">
+        <div class="ci-emoji">${AM.esc(i.emoji)}</div>
+        <div class="ci-info">
+          <div class="ci-name">${AM.esc(i.name)}</div>
+          <div class="ci-price">${AM.formatPrice(i.price)} × ${i.qty} = ${AM.formatPrice(i.price * i.qty)}</div>
+        </div>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="chQty('${i.id}',${i.qty-1})">−</button>
+          <span class="qty-n">${i.qty}</span>
+          <button class="qty-btn" onclick="chQty('${i.id}',${i.qty+1})">+</button>
+        </div>
+        <button class="ci-remove" onclick="rmItem('${i.id}')">🗑</button>
+      </div>`).join('');
+
+    const rem    = cfg.freeShippingFrom - sub;
+    const banner = document.getElementById('shipBanner');
+    if (ship > 0 && rem > 0) { banner.style.display = ''; banner.textContent = `¡Añade ${AM.formatPrice(rem)} más y el envío es gratis!`; }
+    else if (ship === 0)     { banner.style.display = ''; banner.textContent = '🎉 ¡Envío gratis!'; }
+    else                     { banner.style.display = 'none'; }
+
+    document.getElementById('tSub').textContent   = AM.formatPrice(sub);
+    document.getElementById('tShip').textContent  = ship === 0 ? 'Gratis 🎉' : AM.formatPrice(ship);
+    document.getElementById('tTotal').textContent = AM.formatPrice(sub + ship);
+    foot.style.display = '';
+  }
+
+  function chQty(id, qty) { AM.updateQty(id, qty); updateBadge(); renderDrawer(); }
+  function rmItem(id)      { AM.removeFromCart(id); updateBadge(); renderDrawer(); }
+
+  function openCart()  {
+    renderDrawer();
+    document.getElementById('cartOverlay').classList.add('open');
+    document.getElementById('cartDrawer').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeCart() {
+    document.getElementById('cartOverlay').classList.remove('open');
+    document.getElementById('cartDrawer').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+  init();
+</script>
+</body>
+</html>

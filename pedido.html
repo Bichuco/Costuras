@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Finalizar pedido · Abuela Mari</title>
+  <link rel="stylesheet" href="tienda.css">
+  <style>
+    main { max-width: 900px; margin: 0 auto; padding: 50px 20px 80px; }
+
+    .order-layout { display: grid; grid-template-columns: 1fr 340px; gap: 32px; align-items: start; }
+    @media (max-width: 720px) { .order-layout { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--warm-white);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+    .panel h3 {
+      font-size: 1.05rem;
+      color: var(--charcoal);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    /* Shipping options */
+    .ship-options { display: flex; flex-direction: column; gap: 10px; }
+    .ship-opt {
+      display: flex; align-items: center; gap: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 4px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: white;
+    }
+    .ship-opt:has(input:checked) { border-color: var(--bark); background: var(--linen); }
+    .ship-opt input[type=radio] { accent-color: var(--bark); width: 16px; height: 16px; cursor: pointer; }
+    .ship-opt-info { flex: 1; }
+    .ship-opt-name { font-size: 0.85rem; font-weight: 700; color: var(--charcoal); }
+    .ship-opt-desc { font-size: 0.75rem; color: #9a8a7a; margin-top: 2px; }
+    .ship-opt-price { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bark); font-weight: 700; }
+
+    /* Order summary */
+    .summary-sticky { position: sticky; top: 80px; }
+    .sum-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.83rem;
+    }
+    .sum-emoji { font-size: 1.3rem; width: 28px; text-align: center; }
+    .sum-name { flex: 1; color: var(--charcoal); }
+    .sum-qty { color: #9a8a7a; font-size: 0.75rem; }
+    .sum-price { color: var(--bark); font-weight: 700; font-family: 'Playfair Display', serif; }
+    .sum-total-row {
+      display: flex; justify-content: space-between;
+      padding: 7px 0; font-size: 0.84rem; color: #7a6a5a;
+    }
+    .sum-total-row.grand {
+      font-size: 1.05rem; font-weight: 700; color: var(--charcoal);
+      border-top: 1.5px solid var(--border); margin-top: 8px; padding-top: 12px;
+    }
+    .sum-grand-price { font-family: 'Playfair Display', serif; color: var(--rust); }
+
+    .empty-cart {
+      text-align: center; padding: 60px 20px; color: #9a8a7a;
+    }
+    .empty-cart span { font-size: 4rem; display: block; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+
+<header class="site-header" style="padding:38px 20px 34px;">
+  <div class="header-badge">✦ Finalizar pedido ✦</div>
+  <h1 style="font-size:1.8rem;" id="hName">Costuras y Bordados la Abuela Mari</h1>
+</header>
+<nav class="site-nav">
+  <a href="index.html">← Seguir comprando</a>
+</nav>
+
+<main id="mainContent">
+  <div class="empty-cart" id="emptyMsg" style="display:none;">
+    <span>🧺</span>
+    <p>Tu cesta está vacía.</p><br>
+    <a href="index.html" class="btn btn-primary">Ver productos</a>
+  </div>
+
+  <div class="order-layout" id="orderLayout">
+    <div>
+      <!-- DATOS PERSONALES -->
+      <div class="panel">
+        <h3>👤 Tus datos</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre y apellidos *</label>
+            <input type="text" id="fName" placeholder="María García López" required>
+          </div>
+          <div class="form-group">
+            <label>Teléfono *</label>
+            <input type="tel" id="fPhone" placeholder="600 000 000" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Correo electrónico *</label>
+          <input type="email" id="fEmail" placeholder="maria@correo.com" required>
+          <small style="font-size:0.72rem;color:#9a8a7a;margin-top:4px;display:block;">
+            Te enviaremos la confirmación del pedido a este correo.
+          </small>
+        </div>
+      </div>
+
+      <!-- ENVÍO -->
+      <div class="panel">
+        <h3>🚚 Método de envío</h3>
+        <div class="ship-options" id="shipOptions"></div>
+      </div>
+
+      <!-- DIRECCIÓN (si procede) -->
+      <div class="panel" id="addressPanel">
+        <h3>📍 Dirección de entrega</h3>
+        <div class="form-group">
+          <label>Dirección *</label>
+          <input type="text" id="fAddr" placeholder="Calle, número, piso...">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Código postal *</label>
+            <input type="text" id="fCP" placeholder="21000" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label>Localidad *</label>
+            <input type="text" id="fCity" placeholder="Aracena">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Provincia *</label>
+          <input type="text" id="fProv" placeholder="Huelva">
+        </div>
+      </div>
+
+      <!-- NOTAS -->
+      <div class="panel">
+        <h3>📝 Notas del pedido <span style="font-family:'Lato';font-weight:300;font-size:0.75rem;color:#9a8a7a;">(opcional)</span></h3>
+        <div class="form-group" style="margin-bottom:0;">
+          <textarea id="fNotes" placeholder="Color preferido, instrucciones especiales, dedicatoria..."></textarea>
+        </div>
+      </div>
+
+      <div id="formError" class="alert alert-error" style="display:none;"></div>
+
+      <button class="btn btn-primary btn-full btn-lg" onclick="submitOrder()">
+        Confirmar pedido →
+      </button>
+    </div>
+
+    <!-- RESUMEN -->
+    <div class="summary-sticky">
+      <div class="panel">
+        <h3>🛒 Resumen</h3>
+        <div id="sumItems"></div>
+        <div style="margin-top:12px;">
+          <div class="sum-total-row"><span>Subtotal</span><span id="sumSub">—</span></div>
+          <div class="sum-total-row"><span>Envío</span><span id="sumShip">—</span></div>
+          <div class="sum-total-row grand"><span>Total</span><span class="sum-grand-price" id="sumTotal">—</span></div>
+        </div>
+      </div>
+      <div class="bizum-box">
+        <div class="bizum-label">📲 Pago por Bizum</div>
+        <div class="bizum-number" id="bizumNum">6XX XXX XXX</div>
+        <small class="bizum-hint">Haz el Bizum después de confirmar el pedido</small>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <strong id="fFooter">Costuras y Bordados la Abuela Mari</strong><br>
+  Hecho a mano · Con mimo · Desde Andalucía
+</footer>
+
+<script src="tienda.js"></script>
+<script>
+  const cfg  = AM.getConfig();
+  let selectedShip = 'correo';
+
+  const SHIP_OPTS = [
+    {
+      id: 'correo',
+      name: 'Envío por correo',
+      desc: 'Correos de España · 3-5 días laborables',
+      price: () => {
+        const sub = AM.getSubtotal();
+        const cost = AM.getShippingCost(sub);
+        return cost === 0 ? '¡Gratis! 🎉' : AM.formatPrice(cost);
+      },
+      cost: () => AM.getShippingCost(),
+      label: 'Envío por correo',
+    },
+    {
+      id: 'recogida',
+      name: 'Recogida en mano',
+      desc: 'Quedamos en la zona · Gratis',
+      price: () => 'Gratis',
+      cost: () => 0,
+      label: 'Recogida en mano',
+    },
+  ];
+
+  function init() {
+    const cart = AM.getCart();
+    if (!cart.length) {
+      document.getElementById('emptyMsg').style.display = '';
+      document.getElementById('orderLayout').style.display = 'none';
+      return;
+    }
+    if (cfg.shopName)    document.getElementById('hName').textContent = cfg.shopName;
+    if (cfg.bizumNumber) document.getElementById('bizumNum').textContent = cfg.bizumNumber;
+    if (cfg.shopName)    document.getElementById('fFooter').textContent = cfg.shopName;
+
+    renderShipOptions();
+    renderSummary();
+  }
+
+  function renderShipOptions() {
+    document.getElementById('shipOptions').innerHTML = SHIP_OPTS.map(o => `
+      <label class="ship-opt">
+        <input type="radio" name="ship" value="${o.id}" ${o.id === selectedShip ? 'checked' : ''}
+          onchange="selectShip('${o.id}')">
+        <div class="ship-opt-info">
+          <div class="ship-opt-name">${o.name}</div>
+          <div class="ship-opt-desc">${o.desc}</div>
+        </div>
+        <div class="ship-opt-price">${o.price()}</div>
+      </label>`).join('');
+    updateAddressPanel();
+  }
+
+  function selectShip(id) {
+    selectedShip = id;
+    renderShipOptions();
+    renderSummary();
+  }
+
+  function updateAddressPanel() {
+    document.getElementById('addressPanel').style.display =
+      selectedShip === 'recogida' ? 'none' : '';
+  }
+
+  function renderSummary() {
+    const cart = AM.getCart();
+    const sub  = AM.getSubtotal();
+    const ship = SHIP_OPTS.find(o => o.id === selectedShip).cost();
+    const total = sub + ship;
+
+    document.getElementById('sumItems').innerHTML = cart.map(i => `
+      <div class="sum-item">
+        <span class="sum-emoji">${AM.esc(i.emoji)}</span>
+        <span class="sum-name">${AM.esc(i.name)}</span>
+        <span class="sum-qty">×${i.qty}</span>
+        <span class="sum-price">${AM.formatPrice(i.price * i.qty)}</span>
+      </div>`).join('');
+
+    const shipOpt = SHIP_OPTS.find(o => o.id === selectedShip);
+    document.getElementById('sumSub').textContent   = AM.formatPrice(sub);
+    document.getElementById('sumShip').textContent  = ship === 0 ? 'Gratis 🎉' : AM.formatPrice(ship);
+    document.getElementById('sumTotal').textContent = AM.formatPrice(total);
+  }
+
+  function validate() {
+    const name  = document.getElementById('fName').value.trim();
+    const phone = document.getElementById('fPhone').value.trim();
+    const email = document.getElementById('fEmail').value.trim();
+    if (!name)  return 'Por favor, introduce tu nombre.';
+    if (!phone) return 'Por favor, introduce tu teléfono.';
+    if (!email || !email.includes('@')) return 'Por favor, introduce un correo válido.';
+    if (selectedShip === 'correo') {
+      if (!document.getElementById('fAddr').value.trim())  return 'Por favor, introduce tu dirección.';
+      if (!document.getElementById('fCP').value.trim())    return 'Por favor, introduce el código postal.';
+      if (!document.getElementById('fCity').value.trim())  return 'Por favor, introduce la localidad.';
+    }
+    return null;
+  }
+
+  function submitOrder() {
+    const err = validate();
+    const errBox = document.getElementById('formError');
+    if (err) { errBox.textContent = err; errBox.style.display = ''; errBox.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    errBox.style.display = 'none';
+
+    const shipOpt = SHIP_OPTS.find(o => o.id === selectedShip);
+    const sub     = AM.getSubtotal();
+    const shipCost= shipOpt.cost();
+    const total   = sub + shipCost;
+
+    const order = {
+      id:           AM.generateOrderId(),
+      date:         new Date().toISOString(),
+      items:        AM.getCart(),
+      customer: {
+        name:    document.getElementById('fName').value.trim(),
+        phone:   document.getElementById('fPhone').value.trim(),
+        email:   document.getElementById('fEmail').value.trim(),
+        address: document.getElementById('fAddr')?.value.trim() || '',
+        cp:      document.getElementById('fCP')?.value.trim()   || '',
+        city:    document.getElementById('fCity')?.value.trim() || '',
+        prov:    document.getElementById('fProv')?.value.trim() || '',
+      },
+      shippingId:    selectedShip,
+      shippingLabel: shipOpt.label,
+      notes:         document.getElementById('fNotes').value.trim(),
+      subtotal:      sub,
+      shippingCost:  shipCost,
+      total:         total,
+      bizumNumber:   cfg.bizumNumber,
+    };
+
+    AM.saveLastOrder(order);
+    AM.clearCart();
+    window.location.href = 'confirmacion.html';
+  }
+
+  init();
+</script>
+</body>
+</html>

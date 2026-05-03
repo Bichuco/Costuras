@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pedido confirmado · Abuela Mari</title>
+  <link rel="stylesheet" href="tienda.css">
+  <style>
+    main { max-width: 680px; margin: 0 auto; padding: 50px 20px 80px; }
+    .success-banner { background: linear-gradient(135deg, var(--moss), #4a6a3a); color: white; border-radius: 6px; text-align: center; padding: 36px 28px; margin-bottom: 24px; }
+    .success-icon { font-size: 3rem; margin-bottom: 10px; }
+    .success-banner h2 { font-size: 1.6rem; margin-bottom: 6px; }
+    .success-banner p { opacity: 0.85; font-size: 0.88rem; line-height: 1.6; }
+    .send-status { display: flex; align-items: center; gap: 12px; background: var(--linen); border: 1px solid var(--border); border-radius: 4px; padding: 14px 18px; margin-bottom: 24px; font-size: 0.84rem; color: var(--charcoal); }
+    .send-status .s-icon { font-size: 1.3rem; flex-shrink: 0; }
+    .receipt { background: var(--warm-white); border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 24px; }
+    .receipt-head { background: var(--linen); padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .receipt-head h3 { font-size: 1rem; color: var(--charcoal); }
+    .order-id-badge { background: var(--bark); color: white; font-family: monospace; font-size: 0.8rem; padding: 4px 12px; border-radius: 3px; letter-spacing: 0.08em; }
+    .receipt-body { padding: 22px 24px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 28px; margin-bottom: 22px; }
+    @media (max-width: 480px) { .info-grid { grid-template-columns: 1fr; } }
+    .info-field label { font-size: 0.63rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--moss); font-weight: 700; display: block; margin-bottom: 3px; font-family: 'Lato', sans-serif; }
+    .info-field span { font-size: 0.86rem; color: var(--charcoal); }
+    .items-label { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--moss); font-weight: 700; margin-bottom: 8px; font-family: 'Lato', sans-serif; }
+    .rec-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+    .rec-emoji { font-size: 1.25rem; width: 28px; text-align: center; }
+    .rec-name { flex: 1; color: var(--charcoal); }
+    .rec-qty { color: #9a8a7a; font-size: 0.74rem; padding: 0 6px; }
+    .rec-price { color: var(--bark); font-weight: 700; font-family: 'Playfair Display', serif; }
+    .totals-block { margin-top: 14px; }
+    .total-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 0.84rem; color: #7a6a5a; }
+    .total-row.grand { font-size: 1.08rem; font-weight: 700; color: var(--charcoal); border-top: 1.5px solid var(--border); margin-top: 8px; padding-top: 10px; }
+    .grand-val { font-family: 'Playfair Display', serif; color: var(--rust); }
+    .pay-box { background: var(--linen); border-radius: 5px; padding: 26px 24px; margin-bottom: 22px; }
+    .pay-box h3 { font-size: 1.05rem; margin-bottom: 14px; color: var(--charcoal); }
+    .pay-steps { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+    .pay-step { display: flex; align-items: flex-start; gap: 12px; font-size: 0.82rem; color: var(--charcoal); line-height: 1.5; }
+    .pay-step-n { background: var(--bark); color: white; border-radius: 50%; width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; flex-shrink: 0; margin-top: 2px; }
+    .action-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+    @media print {
+      .site-header, .site-nav, .site-footer, .action-btns, .pay-box, .success-banner, .send-status { display: none !important; }
+      main { padding: 0; max-width: 100%; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+<header class="site-header" style="padding:38px 20px 34px;">
+  <div class="header-badge">✦ Pedido confirmado ✦</div>
+  <h1 style="font-size:1.8rem;" id="hName">Costuras y Bordados la Abuela Mari</h1>
+</header>
+<nav class="site-nav"><a href="index.html">🏠 Volver a la tienda</a></nav>
+<main>
+  <div class="success-banner">
+    <div class="success-icon">🎉</div>
+    <h2>¡Pedido recibido!</h2>
+    <p>Gracias por tu compra. Haz el Bizum para que Mari prepare tu pedido.<br>Guarda o imprime esta página como comprobante.</p>
+  </div>
+  <div class="send-status" id="sendStatus">
+    <span class="s-icon">⏳</span>
+    <span id="sendMsg">Registrando tu pedido…</span>
+  </div>
+  <div class="receipt">
+    <div class="receipt-head">
+      <h3>📄 Resumen del pedido</h3>
+      <span class="order-id-badge" id="orderId">—</span>
+    </div>
+    <div class="receipt-body">
+      <div class="info-grid" id="infoGrid"></div>
+      <div class="items-label">Artículos</div>
+      <div id="recItems"></div>
+      <div class="totals-block">
+        <div class="total-row"><span>Subtotal</span><span id="tSub">—</span></div>
+        <div class="total-row"><span>Envío</span><span id="tShip">—</span></div>
+        <div class="total-row grand"><span>Total a pagar</span><span class="grand-val" id="tTotal">—</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pay-box">
+    <h3>💸 Ahora haz el Bizum</h3>
+    <div class="pay-steps">
+      <div class="pay-step"><span class="pay-step-n">1</span><span>Abre tu app bancaria y ve a <strong>Bizum</strong>.</span></div>
+      <div class="pay-step"><span class="pay-step-n">2</span><span>Envía <strong id="payTotal">—</strong> al número <strong id="payBizum">—</strong>.</span></div>
+      <div class="pay-step"><span class="pay-step-n">3</span><span>Pon en el concepto tu nombre y el número <strong id="payId">—</strong>.</span></div>
+    </div>
+    <div class="bizum-box">
+      <div class="bizum-label">📲 Número de Bizum</div>
+      <div class="bizum-number" id="bizumBig">—</div>
+      <small class="bizum-hint">Concepto: Tu nombre · <span id="bizumRef">—</span></small>
+    </div>
+  </div>
+  <div class="action-btns">
+    <button class="btn btn-secondary" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+    <a href="index.html" class="btn btn-ghost">← Seguir comprando</a>
+  </div>
+</main>
+<footer class="site-footer">
+  <strong id="fFooter">Costuras y Bordados la Abuela Mari</strong><br>Hecho a mano · Con mimo · Desde Andalucía
+</footer>
+<script src="tienda.js"></script>
+<script>
+async function init() {
+  const order = AM.getLastOrder();
+  const cfg = AM.getConfig();
+  if (cfg.shopName) { document.getElementById('hName').textContent = cfg.shopName; document.getElementById('fFooter').textContent = cfg.shopName; }
+  if (!order) { document.querySelector('main').innerHTML = '<div style="text-align:center;padding:60px 20px;"><p style="font-size:3rem;margin-bottom:16px;">🧺</p><p style="color:#9a8a7a;">No hay ningún pedido activo.</p><br><a href="index.html" class="btn btn-primary">Ver la tienda</a></div>'; return; }
+  const bNum = order.bizumNumber || cfg.bizumNumber;
+  document.getElementById('orderId').textContent = order.id;
+  document.getElementById('payId').textContent = order.id;
+  document.getElementById('bizumRef').textContent = order.id;
+  document.getElementById('bizumBig').textContent = bNum;
+  document.getElementById('payBizum').textContent = bNum;
+  document.getElementById('payTotal').textContent = AM.formatPrice(order.total);
+  const addr = order.shippingId === 'recogida' ? 'Recogida en mano' : [order.customer.address, order.customer.cp, order.customer.city, order.customer.prov].filter(Boolean).join(', ');
+  document.getElementById('infoGrid').innerHTML = '<div class="info-field"><label>Fecha</label><span>' + new Date(order.date).toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'}) + '</span></div><div class="info-field"><label>Nombre</label><span>' + AM.esc(order.customer.name) + '</span></div><div class="info-field"><label>Teléfono</label><span>' + AM.esc(order.customer.phone) + '</span></div><div class="info-field"><label>Correo</label><span>' + AM.esc(order.customer.email) + '</span></div><div class="info-field"><label>Envío</label><span>' + AM.esc(order.shippingLabel) + '</span></div><div class="info-field"><label>Dirección</label><span>' + AM.esc(addr) + '</span></div>' + (order.notes ? '<div class="info-field" style="grid-column:1/-1;"><label>Notas</label><span>' + AM.esc(order.notes) + '</span></div>' : '');
+  document.getElementById('recItems').innerHTML = order.items.map(i => '<div class="rec-item"><span class="rec-emoji">' + AM.esc(i.emoji) + '</span><span class="rec-name">' + AM.esc(i.name) + '</span><span class="rec-qty">x' + i.qty + '</span><span class="rec-price">' + AM.formatPrice(i.price * i.qty) + '</span></div>').join('');
+  document.getElementById('tSub').textContent = AM.formatPrice(order.subtotal);
+  document.getElementById('tShip').textContent = order.shippingCost === 0 ? 'Gratis 🎉' : AM.formatPrice(order.shippingCost);
+  document.getElementById('tTotal').textContent = AM.formatPrice(order.total);
+  await registerOrder(order, cfg);
+}
+async function registerOrder(order, cfg) {
+  const box = document.getElementById('sendStatus');
+  const msg = document.getElementById('sendMsg');
+  if (!cfg.scriptUrl) { box.style.display = 'none'; return; }
+  const result = await AM.sendOrderToSheets(order);
+  if (result.ok) {
+    box.style.background = '#edf7ed'; box.style.borderColor = '#c3e6cb';
+    box.querySelector('.s-icon').textContent = '✅';
+    msg.textContent = 'Pedido registrado correctamente. Mari recibirá todos los detalles.';
+  } else {
+    box.style.background = '#fff8e1'; box.style.borderColor = '#ffe0b2';
+    box.querySelector('.s-icon').textContent = '⚠️';
+    msg.textContent = 'No se pudo registrar automáticamente. Guarda o imprime esta página como comprobante.';
+  }
+}
+init();
+</script>
+</body>
+</html>
